@@ -54,4 +54,36 @@ if ! grep -q "androidx.webkit:webkit" "$APP/app/build.gradle"; then
 fi
 grep -n "androidx.webkit" "$APP/app/build.gradle" || true
 
+echo "==> 允许明文 HTTP（学校系统是 http://，Android 9+ 默认拦截）
+# 实测：SSO 登录成功后 302 到 http://portal.ahjzu.edu.cn/user/simpleSSOLogin?ticket=...
+# 被系统拦成 net::ERR_CLEARTEXT_NOT_PERMITTED —— 不加这个配置，App 根本进不去门户。
+MANIFEST="$APP/app/src/main/AndroidManifest.xml"
+if ! grep -q 'usesCleartextTraffic' "$MANIFEST"; then
+  sed -i 's|<application|<application android:usesCleartextTraffic="true"|' "$MANIFEST"
+fi
+grep -n 'usesCleartextTraffic' "$MANIFEST" | head -2
+
+echo "==> 白名单式网络安全配置（只放行学校域名/内网段，其余仍要求 HTTPS）"
+mkdir -p "$RES/xml"
+cat > "$RES/xml/network_security_config.xml" <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- 学校入口：WebVPN 新格式 + 门户 + 研究生系统 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">portal.ahjzu.edu.cn</domain>
+        <domain includeSubdomains="true">webvpn.ahjzu.edu.cn</domain>
+        <domain includeSubdomains="true">sso.webvpn.ahjzu.edu.cn</domain>
+        <domain includeSubdomains="true">http-sso-ahjzu-edu-cn-80.webvpn.ahjzu.edu.cn</domain>
+        <domain includeSubdomains="true">http-219-231-15-133-80.webvpn.ahjzu.edu.cn</domain>
+        <domain includeSubdomains="true">219.231.15.133</domain>
+        <domain includeSubdomains="true">gmis5.ahjzu.edu.cn</domain>
+    </domain-config>
+</network-security-config>
+EOF
+if ! grep -q 'networkSecurityConfig' "$MANIFEST"; then
+  sed -i 's|<application|<application android:networkSecurityConfig="@xml/network_security_config"|' "$MANIFEST"
+fi
+grep -n 'networkSecurityConfig' "$MANIFEST" | head -2
+
 echo "==> 定制完成"
