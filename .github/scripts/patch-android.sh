@@ -54,7 +54,7 @@ if ! grep -q "androidx.webkit:webkit" "$APP/app/build.gradle"; then
 fi
 grep -n "androidx.webkit" "$APP/app/build.gradle" || true
 
-echo "==> 允许明文 HTTP（学校系统是 http://，Android 9+ 默认拦截）
+echo "==> 允许明文 HTTP（学校系统是 http://，Android 9+ 默认拦截）"
 # 实测：SSO 登录成功后 302 到 http://portal.ahjzu.edu.cn/user/simpleSSOLogin?ticket=...
 # 被系统拦成 net::ERR_CLEARTEXT_NOT_PERMITTED —— 不加这个配置，App 根本进不去门户。
 MANIFEST="$APP/app/src/main/AndroidManifest.xml"
