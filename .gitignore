@@ -41,3 +41,6 @@ node_modules/
 android-app/android/
 *.pfx
 
+
+# 用户提供的真实课表响应样本（含真实课表，只用于本地验证，不进仓库）
+/response.txt

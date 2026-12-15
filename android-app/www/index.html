@@ -583,16 +583,23 @@ var DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '�
 var BREAK_LABEL = { '下午': '午 休', '晚上': '晚 休' };
 var CACHE_KEY = 'kcb_cache_v1';
 
-/* 安徽建筑大学系统地址 */
+/* 安徽建筑大学系统地址
+   ⚠️ 学校在 2026-11 换了 WebVPN 的地址编码规则，旧格式已全部 403：
+        旧：sso.webvpn.ahjzu.edu.cn            → 403
+        旧：219-231-15-133.webvpn.ahjzu.edu.cn → 403
+        新：http-<域名或IP，点换横杠>-<端口>.webvpn.ahjzu.edu.cn
+   所以这里必须用新格式。将来若又失效，八成还是这个规律，按同样方式拼即可。 */
 var CFG = {
-  /* 信息门户登录页（浏览器实测可用的入口）：登录后进门户，再点「研究生系统」 */
-  PORTAL_LOGIN: 'https://sso.webvpn.ahjzu.edu.cn/sso/login?service=https://portal.ahjzu.edu.cn/user/simpleSSOLogin',
-  PORTAL_BASE: 'https://portal.ahjzu.edu.cn',
-  /* WebVPN 里的研究生系统（已登录过、Cookie 还在时的快捷入口） */
-  WEBVPN_BASE: 'https://219-231-15-133.webvpn.ahjzu.edu.cn',
+  /* 信息门户登录页：登录后进门户，再点「研究生系统」
+     service 参数已改成 http://（学校门户自己会给跳转） */
+  PORTAL_LOGIN: 'https://http-sso-ahjzu-edu-cn-80.webvpn.ahjzu.edu.cn/sso/login?service=http://portal.ahjzu.edu.cn/user/simpleSSOLogin',
+  PORTAL_BASE: 'https://portal.ahjzu.edu.cn/web/guest',
+  /* 研究生系统（已登录过、Cookie 还在时的快捷入口）
+     注意：端口 80 也要拼进主机名，写成 http-219-231-15-133-80 */
+  WEBVPN_BASE: 'https://http-219-231-15-133-80.webvpn.ahjzu.edu.cn',
   GRADUATE_APP: '/gmis5',
-  ENTRY_PATH: '/student/pygl/xskbcx',         /* 学生课表查询页 */
-  COURSE_API_PATH: '/student/pygl/py_kbcx_ew' /* 课表数据接口（插件按此名拦截响应） */
+  ENTRY_PATH: '/student/pygl/xskbcx',         /* 学生课表查询页（登录后进这里抓课表） */
+  COURSE_API_PATH: '/student/pygl/py_kbcx_ew' /* 课表数据接口（插件按此名拦截响应，与域名无关） */
 };
 
 /* 安建大研究生作息时间（来源：学校作息表，每节 45 分钟）
